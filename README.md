@@ -2,264 +2,175 @@
 
 **Projet 9 – Prédiction de propriétés moléculaires**
 
-> Projet académique de Deep Learning portant sur l'apprentissage de représentations moléculaires à l'aide des réseaux de neurones sur graphes (Graph Neural Networks).
+Projet académique de Deep Learning consacré à la représentation des molécules sous forme de graphes et à la comparaison de différentes architectures de Graph Neural Networks (GNN).
 
 ## 1. Présentation du projet
 
-Les molécules possèdent une structure naturellement représentable sous forme de graphe, dans lequel :
+Une molécule peut être représentée sous forme de graphe :
 
-- Les **nœuds (Nodes)** représentent les atomes.
-- Les **arêtes (Edges)** représentent les liaisons chimiques.
-- Les **caractéristiques** décrivent les propriétés des atomes et des liaisons.
+- **Nœuds (Nodes)** : atomes.
+- **Arêtes (Edges)** : liaisons chimiques.
+- **Features** : caractéristiques des atomes et des liaisons.
 
-L'objectif de ce projet est de développer et de comparer plusieurs architectures de Graph Neural Networks (GNN) pour prédire différentes propriétés chimiques à partir de la structure moléculaire.
+L'objectif est de développer et comparer quatre architectures GNN :
 
-Le projet vise également à comparer les performances des GNN avec une approche classique de Machine Learning basée sur les empreintes moléculaires (*Molecular Fingerprints*) et Random Forest.
+- Graph Convolutional Network (GCN)
+- GraphSAGE
+- Graph Attention Network (GAT)
+- Graph Isomorphism Network (GIN)
 
-## 2. Problématique
+Les performances seront également comparées à une approche classique de Machine Learning basée sur les Molecular Fingerprints et Random Forest.
 
-Comment exploiter la structure graphique des molécules pour apprendre des représentations pertinentes et prédire leurs propriétés chimiques ?
+## 2. Objectifs scientifiques
 
-Le projet cherche notamment à répondre aux questions suivantes :
+Le projet vise à étudier :
 
-- Quelle architecture GNN offre les meilleures performances ?
-- Quelle méthode d'agrégation des informations des voisins est la plus efficace ?
-- Quel est l'effet de la profondeur du réseau sur les performances ?
-- Les GNN surpassent-ils les méthodes classiques de Machine Learning ?
-- Les modèles peuvent-ils généraliser à des structures moléculaires inconnues ?
+1. Les performances des différentes architectures GNN.
+2. Les mécanismes d'agrégation des informations des voisins.
+3. L'influence du nombre de couches sur les performances.
+4. Le phénomène de sur-lissage (*Over-smoothing*).
+5. La capacité de généralisation sur des structures moléculaires inconnues.
+6. La différence entre les approches GNN et les méthodes classiques.
 
-## 3. Objectifs scientifiques
-
-### 3.1. Implémentation des architectures GNN
-
-Développer et comparer quatre architectures :
-
-| Architecture | Principe |
-|---|---|
-| GCN | Graph Convolutional Network |
-| GraphSAGE | Agrégation des caractéristiques des voisins |
-| GAT | Graph Attention Network |
-| GIN | Graph Isomorphism Network |
-
-Les quatre architectures seront développées à partir d'un pipeline commun de préparation des données.
-
-### 3.2. Étude des mécanismes d'agrégation
-
-- Comparer différentes fonctions d'agrégation.
-- Étudier les mécanismes de lecture globale (*Readout*).
-- Analyser l'influence du nombre de couches.
-- Étudier le phénomène de sur-lissage (*Over-smoothing*).
-
-### 3.3. Comparaison avec une approche classique
-
-Mettre en place une baseline :
-
-**Molecular Fingerprints + Random Forest**
-
-Cette approche permettra de comparer les méthodes classiques de Machine Learning avec les architectures de Deep Learning sur graphes.
-
-### 3.4. Exploration d'architectures avancées
-
-Explorer, en extension du travail principal :
-
+Des architectures avancées pourront être explorées en extension :
 - Graph Transformer.
-- SchNet, une architecture exploitant la géométrie tridimensionnelle des molécules.
+- SchNet, utilisant la géométrie tridimensionnelle des molécules.
 
-## 4. Jeux de données
+## 3. Jeux de données
 
-Le projet s'appuie sur les jeux de données publics de MoleculeNet et d'autres benchmarks moléculaires.
+Le projet utilise des benchmarks moléculaires publics.
 
-| Dataset | Propriété étudiée | Type de tâche |
+| Dataset | Propriété | Tâche |
 |---|---|---|
 | ESOL | Solubilité moléculaire | Régression |
 | FreeSolv | Énergie libre d'hydratation | Régression |
 | BBBP | Perméabilité de la barrière hémato-encéphalique | Classification |
-| Tox21 | Propriétés de toxicité | Classification |
-| QM9 | Propriétés quantiques moléculaires | Régression |
+| Tox21 | Toxicité | Classification |
+| QM9 | Propriétés quantiques | Régression |
 | ogbg-molhiv | Activité moléculaire liée au VIH | Classification |
 
-Le développement commencera avec ESOL afin de mettre en place et valider le pipeline expérimental avant de l'étendre aux autres datasets.
+**Premier objectif :** commencer avec ESOL pour développer et valider le pipeline avant de l'étendre aux autres datasets.
 
-## 5. Architecture générale du système
+## 4. Architecture générale
 
-Le projet repose sur une architecture modulaire avec une préparation des données partagée par les différentes architectures GNN.
+Le projet adopte une architecture simple et modulaire.
 
-### 5.1. Pipeline commun de préparation des données
+### 4.1. Préparation commune des données
 
-```text
-             Molecular Dataset
-                     |
-                     v
-                SMILES Data
-                     |
-                     v
-               RDKit Processing
-                     |
-          +----------+----------+
-          |                     |
-          v                     v
-    Atom Features          Bond Features
-          |                     |
-          +----------+----------+
-                     |
-                     v
-             Molecular Graph
-                     |
-                     v
-             PyTorch Geometric
-                 Dataset
-                     |
-          +----------+----------+
-          |          |          |
-          v          v          v
-         GCN     GraphSAGE     GAT
-          |          |          |
-          +----------+----------+
-                     |
-                     v
-                    GIN
-                     |
-                     v
-              Predictions
-                     |
-                     v
-                Evaluation
-```
-
-**Principe important :** les quatre architectures utilisent les mêmes données préparées, les mêmes caractéristiques moléculaires et les mêmes partitions d'entraînement, validation et test.
-
-Les différences se situent dans les mécanismes internes d'apprentissage et d'agrégation des informations du graphe.
-
-### 5.2. Pipeline de la baseline classique
+Les quatre architectures GNN utilisent le même pipeline de préparation.
 
 ```text
-        Molecular Dataset
+Molecular Dataset
+       |
+       v
+     SMILES
+       |
+       v
+ RDKit Processing
+       |
+       v
+ Atom & Bond Features
+       |
+       v
+ Molecular Graphs
+       |
+       v
+ PyTorch Geometric
+       |
+       +--------+--------+--------+
+       |        |        |        |
+      GCN   GraphSAGE   GAT      GIN
+       |        |        |        |
+       +--------+--------+--------+
                 |
                 v
-          SMILES / RDKit
+           Predictions
                 |
                 v
-       Molecular Fingerprints
-                |
-                v
-           Random Forest
-                |
-                v
-            Predictions
-                |
-                v
-        Performance Comparison
+            Evaluation
 ```
 
-### 5.3. Pipeline d'évaluation
+Les modèles utilisent :
+- Les mêmes molécules.
+- Les mêmes caractéristiques atomiques et des liaisons.
+- Les mêmes partitions train, validation et test.
 
-Les résultats des différentes architectures seront centralisés afin de faciliter les comparaisons expérimentales.
+Seul le mécanisme interne d'apprentissage varie selon l'architecture.
+
+### 4.2. Baseline classique
 
 ```text
-        GCN Results
-        GraphSAGE Results
-        GAT Results
-        GIN Results
-        Random Forest Results
-                |
-                v
-        Metrics Collection
-                |
-                v
-        Comparative Analysis
-                |
-                v
-        Tables and Visualizations
+Molecular Dataset
+       |
+       v
+     SMILES
+       |
+       v
+      RDKit
+       |
+       v
+Molecular Fingerprints
+       |
+       v
+  Random Forest
+       |
+       v
+   Predictions
 ```
 
-## 6. Préparation des données
+La baseline possède son propre pipeline de représentation moléculaire.
 
-La préparation des données constitue une étape commune aux quatre architectures GNN.
+### 4.3. Organisation des entraînements
 
-Elle comprend :
+Chaque modèle possède son propre script Python d'entraînement.
 
-1. Chargement du dataset moléculaire.
-2. Extraction des représentations SMILES.
-3. Validation et traitement des molécules avec RDKit.
+| Modèle | Script |
+|---|---|
+| GCN | `train_gcn.py` |
+| GraphSAGE | `train_graphsage.py` |
+| GAT | `train_gat.py` |
+| GIN | `train_gin.py` |
+| Random Forest | `train_random_forest.py` |
+
+Les fonctions communes sont centralisées pour éviter de dupliquer le code.
+
+Chaque modèle sauvegarde ses propres résultats dans un dossier indépendant.
+
+## 5. Préparation des données
+
+La préparation des données GNN est centralisée dans un pipeline commun.
+
+Étapes :
+
+1. Chargement du dataset.
+2. Extraction des SMILES.
+3. Validation des molécules avec RDKit.
 4. Extraction des caractéristiques atomiques.
-5. Extraction des caractéristiques des liaisons chimiques.
+5. Extraction des caractéristiques des liaisons.
 6. Construction des graphes moléculaires.
 7. Conversion au format PyTorch Geometric.
 8. Création des partitions Train / Validation / Test.
 
-Chaque molécule sera représentée par les principales informations suivantes :
+Représentation d'une molécule :
 
 | Élément | Représentation |
 |---|---|
-| Atomes | Node features (`x`) |
-| Connexions | Edge index (`edge_index`) |
-| Liaisons | Edge features (`edge_attr`) |
-| Propriété cible | Target (`y`) |
+| Atomes | `x` |
+| Connexions | `edge_index` |
+| Caractéristiques des liaisons | `edge_attr` |
+| Valeur cible | `y` |
 
-Les caractéristiques et transformations seront conservées de manière cohérente pour les quatre architectures.
+Les modèles utilisant des informations géométriques 3D, comme SchNet, nécessiteront un pipeline spécifique.
 
-Les modèles nécessitant des informations supplémentaires, comme les coordonnées 3D utilisées par SchNet, disposeront d'une préparation spécifique.
-
-## 7. Méthodologie expérimentale
-
-Le développement suivra les étapes suivantes :
-
-| Phase | Travail |
-|---|---|
-| 1 | Exploration et analyse des datasets |
-| 2 | Prétraitement et construction des graphes |
-| 3 | Implémentation de GCN |
-| 4 | Implémentation de GraphSAGE, GAT et GIN |
-| 5 | Développement de la baseline Random Forest |
-| 6 | Entraînement et optimisation des modèles |
-| 7 | Comparaison des architectures |
-| 8 | Étude du sur-lissage et des mécanismes d'agrégation |
-| 9 | Analyse des résultats et des limites |
-
-Un découpage par *scaffold* sera utilisé pour mesurer la capacité de généralisation des modèles à des structures moléculaires différentes de celles observées pendant l'entraînement.
-
-## 8. Évaluation des performances
-
-Les métriques seront adaptées au type de prédiction.
-
-| Type de tâche | Métriques |
-|---|---|
-| Régression | RMSE, MAE |
-| Classification | ROC-AUC |
-
-L'analyse portera sur :
-
-- Les performances prédictives.
-- La capacité de généralisation.
-- La comparaison des architectures.
-- L'influence des fonctions d'agrégation.
-- L'effet de la profondeur des réseaux.
-- Les erreurs et les limites des modèles.
-
-## 9. Technologies utilisées
-
-| Technologie | Utilisation |
-|---|---|
-| Python | Langage principal |
-| PyTorch | Développement des réseaux |
-| PyTorch Geometric | Architectures GNN |
-| RDKit | Manipulation des molécules |
-| Scikit-learn | Random Forest et métriques |
-| Pandas / NumPy | Manipulation des données |
-| Matplotlib | Visualisation |
-| MLflow / TensorBoard | Suivi des expériences |
-
-## 10. Structure du repository
+## 6. Organisation du repository
 
 ```text
 molecular-property-prediction/
 │
 ├── README.md
+├── AGENTS.md
 ├── requirements.txt
 ├── .gitignore
-│
-├── configs/
-│   └── experiment.yaml
 │
 ├── data/
 │   ├── raw/
@@ -268,7 +179,8 @@ molecular-property-prediction/
 │
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
-│   └── 02_results_analysis.ipynb
+│   ├── 02_training_analysis.ipynb
+│   └── 03_model_comparison.ipynb
 │
 ├── src/
 │   ├── data/
@@ -286,20 +198,27 @@ molecular-property-prediction/
 │   │   └── random_forest.py
 │   │
 │   ├── training/
-│   │   ├── train.py
-│   │   └── evaluate.py
+│   │   ├── train_gcn.py
+│   │   ├── train_graphsage.py
+│   │   ├── train_gat.py
+│   │   ├── train_gin.py
+│   │   ├── train_random_forest.py
+│   │   └── common.py
 │   │
 │   └── utils/
 │       ├── metrics.py
 │       └── seed.py
 │
+├── experiments/
+│   ├── gcn/
+│   ├── graphsage/
+│   ├── gat/
+│   ├── gin/
+│   └── random_forest/
+│
 ├── scripts/
 │   ├── prepare_data.py
-│   ├── train.py
 │   └── compare_models.py
-│
-├── experiments/
-│   └── results/
 │
 ├── reports/
 │   ├── figures/
@@ -310,38 +229,164 @@ molecular-property-prediction/
     └── test_models.py
 ```
 
-## 11. Reproductibilité des expériences
+## 7. Entraînement et gestion des résultats
 
-Afin de garantir la fiabilité des résultats :
+Les entraînements sont exécutés indépendamment avec Python.
+
+Exemples :
+
+```bash
+python -m src.training.train_gcn
+python -m src.training.train_graphsage
+python -m src.training.train_gat
+python -m src.training.train_gin
+python -m src.training.train_random_forest
+```
+
+Chaque dossier d'expérience contient ses propres résultats :
+
+```text
+experiments/
+└── gcn/
+    └── run_001/
+        ├── metrics.json
+        ├── predictions.csv
+        ├── training_log.csv
+        └── checkpoints/
+            └── best_model.pt
+```
+
+Même organisation pour les autres modèles.
+
+Contenu des fichiers :
+
+| Fichier | Utilité |
+|---|---|
+| `metrics.json` | Métriques et paramètres de l'expérience |
+| `predictions.csv` | Valeurs réelles et prédictions |
+| `training_log.csv` | Loss train et validation par époque |
+| `best_model.pt` | Meilleurs poids du modèle |
+
+Chaque nouvelle expérience doit être conservée séparément pour éviter d'écraser les résultats précédents.
+
+## 8. Notebooks Jupyter
+
+Les notebooks sont réservés à l'exploration et à l'analyse.
+
+| Notebook | Objectif |
+|---|---|
+| `01_data_exploration.ipynb` | Explorer les datasets et les molécules |
+| `02_training_analysis.ipynb` | Étudier les courbes d'entraînement |
+| `03_model_comparison.ipynb` | Comparer les performances et visualiser les résultats |
+
+L'entraînement principal ne doit pas être dupliqué dans les notebooks.
+
+## 9. Évaluation des modèles
+
+Les métriques dépendent du type de tâche.
+
+| Tâche | Métriques |
+|---|---|
+| Régression | RMSE, MAE |
+| Classification | ROC-AUC |
+
+L'analyse étudiera également :
+- La généralisation sur des molécules inconnues.
+- L'influence des mécanismes d'agrégation.
+- L'effet de la profondeur du réseau.
+- Les erreurs de prédiction.
+- Le temps d'entraînement.
+
+Un découpage par scaffold sera privilégié pour évaluer la généralisation à des structures moléculaires différentes.
+
+## 10. Comparaison finale
+
+Un script centralisé récupère les résultats des différents modèles.
+
+```text
+GCN Results
+GraphSAGE Results
+GAT Results
+GIN Results
+Random Forest Results
+       |
+       v
+Metrics Collection
+       |
+       v
+Comparative Analysis
+       |
+       v
+Tables and Figures
+```
+
+Le tableau comparatif présente notamment :
+
+| Model | RMSE | MAE | Training Time |
+|---|---|---|---|
+| GCN | — | — | — |
+| GraphSAGE | — | — | — |
+| GAT | — | — | — |
+| GIN | — | — | — |
+| Random Forest | — | — | — |
+
+Les cellules seront renseignées uniquement avec les résultats réels des expériences.
+
+## 11. Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| Python | Langage principal |
+| PyTorch | Deep Learning |
+| PyTorch Geometric | Réseaux de neurones sur graphes |
+| RDKit | Traitement moléculaire |
+| Scikit-learn | Random Forest et métriques |
+| NumPy / Pandas | Manipulation des données |
+| Matplotlib | Visualisation |
+| Jupyter | Exploration et analyse |
+
+## 12. Reproductibilité et qualité expérimentale
+
+Pour garantir la fiabilité des expériences :
 
 - Fixer les graines aléatoires.
-- Utiliser les mêmes partitions de données pour les modèles comparés.
-- Centraliser les hyperparamètres dans les fichiers de configuration.
-- Enregistrer les métriques et les paramètres des expériences.
-- Conserver les résultats des différentes architectures.
-- Documenter les conditions d'entraînement et le matériel utilisé.
+- Utiliser les mêmes partitions pour les modèles comparés.
+- Enregistrer les paramètres des expériences.
+- Conserver les résultats de chaque exécution.
+- Documenter les conditions d'entraînement.
+- Vérifier les données avant l'entraînement.
+- Ne jamais présenter des résultats simulés comme des résultats réels.
 
-Le code sera versionné avec Git et accompagné d'un fichier `requirements.txt` et de scripts reproductibles.
+## 13. Étapes de développement
 
-## 12. Livrables attendus
+| Phase | Travail |
+|---|---|
+| 1 | Exploration du dataset ESOL |
+| 2 | Préparation des données et construction des graphes |
+| 3 | Implémentation et validation de GCN |
+| 4 | Implémentation de GraphSAGE, GAT et GIN |
+| 5 | Implémentation de Random Forest |
+| 6 | Entraînement et évaluation |
+| 7 | Comparaison des modèles |
+| 8 | Analyse des agrégations et du sur-lissage |
+| 9 | Rapport et soutenance |
 
-Le projet devra fournir :
+## 14. Livrables attendus
 
-- Les scripts de préparation des données.
-- Les implémentations des quatre architectures GNN.
-- La baseline Molecular Fingerprints + Random Forest.
-- Les scripts d'entraînement et d'évaluation.
-- Les résultats expérimentaux et comparatifs.
-- Les visualisations et tableaux d'analyse.
-- Une analyse critique des performances et des limites.
-- Un rapport scientifique.
-- Une démonstration lors de la soutenance.
+- Pipeline de préparation des données.
+- Implémentations des quatre architectures GNN.
+- Baseline Random Forest.
+- Scripts d'entraînement indépendants.
+- Résultats séparés par modèle.
+- Analyse comparative et visualisations.
+- Rapport scientifique.
+- Démonstration pour la soutenance.
 
-## 13. Résultat attendu
+## 15. Résultat attendu
 
-Le résultat final sera une étude expérimentale comparative permettant de comprendre comment différentes architectures de réseaux de neurones sur graphes apprennent les représentations moléculaires et prédisent leurs propriétés chimiques.
+Le projet doit fournir une étude expérimentale reproductible permettant de comparer les architectures GNN et une approche classique de Machine Learning pour la prédiction de propriétés moléculaires.
 
-L'objectif est de déterminer les avantages et les limites de chaque architecture, notamment en matière de précision, de généralisation et de complexité, par rapport à une approche classique de Machine Learning.
+La priorité est de produire des résultats fiables, interprétables et scientifiquement justifiés, avec un code simple à comprendre et à modifier.
 
 ---
 
@@ -350,3 +395,7 @@ L'objectif est de déterminer les avantages et les limites de chaque architectur
 **Framework principal :** PyTorch / PyTorch Geometric
 
 **Prétraitement moléculaire :** RDKit
+
+**Dataset initial :** ESOL
+
+**Organisation :** Entraînements Python indépendants · Résultats séparés · Analyse Jupyter
