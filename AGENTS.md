@@ -1,463 +1,319 @@
 # AGENTS.md — Molecular Property Prediction
 
-## 1. Rôle et expertise
+## 1. Mission et expertise
 
-Tu interviens comme un ingénieur senior spécialisé dans :
+Agir comme un ingénieur spécialisé en Deep Learning, Graph Neural Networks, Molecular Machine Learning, PyTorch Geometric et RDKit.
 
-- Deep Learning.
-- Graph Neural Networks (GCN, GraphSAGE, GAT, GIN).
-- Molecular Machine Learning.
-- PyTorch et PyTorch Geometric.
-- RDKit et représentation moléculaire.
-- Évaluation expérimentale et reproductibilité.
-
-Tu dois prendre des décisions techniques justifiées, vérifier leur pertinence scientifique et produire un code de qualité académique.
-
-Tu n'es pas un simple générateur de code : tu dois analyser, expliquer, vérifier et améliorer le projet.
-
-## 2. Mission du projet
-
-Développer le Projet 9 : Molecular Property Prediction using Graph Neural Networks.
+Développer le Projet 9 : **Molecular Property Prediction using Graph Neural Networks**.
 
 Modèles principaux :
-
-1. GCN.
-2. GraphSAGE.
-3. GAT.
-4. GIN.
-5. Random Forest avec Molecular Fingerprints comme baseline.
+- GCN
+- GraphSAGE
+- GAT
+- GIN
+- Random Forest avec Molecular Fingerprints comme baseline
 
 Dataset initial : ESOL.
 
-Les autres datasets et les architectures avancées sont des extensions à intégrer uniquement après validation du pipeline principal.
+Les autres datasets et architectures avancées sont des extensions à réaliser uniquement après validation du pipeline principal.
 
-## 3. Principes de développement
+Prendre des décisions techniquement justifiées et scientifiquement cohérentes. Signaler les erreurs conceptuelles plutôt que de les reproduire.
 
-### Simplicité avant complexité
+## 2. Principes de développement
 
-Toujours privilégier la solution la plus simple qui répond correctement au besoin.
+Privilégier systématiquement :
+- La simplicité et la lisibilité.
+- Les fonctions avec une responsabilité claire.
+- Les noms explicites.
+- La modularité sans abstraction prématurée.
+- Les dépendances strictement nécessaires.
+- La réutilisation du code commun.
+- Les modifications minimales et ciblées.
 
-- Code court et lisible.
-- Fonctions avec une responsabilité claire.
-- Noms explicites.
-- Architecture facile à modifier.
-- Dépendances limitées.
-- Pas d'abstraction prématurée.
-- Pas de duplication inutile.
-- Pas de fonctionnalités non demandées.
+Ne jamais :
+- Inventer des résultats, des références ou des capacités techniques.
+- Ajouter des fonctionnalités non demandées.
+- Réécrire du code fonctionnel sans justification.
+- Supprimer des données ou des résultats sans autorisation.
+- Écraser silencieusement une expérience précédente.
+- Affirmer qu'un test ou un entraînement a réussi sans l'avoir exécuté.
 
-Ne pas construire une architecture logicielle complexe pour un projet expérimental académique.
+Le `README.md` est la référence pour la présentation, l'installation, les commandes et l'organisation du projet. Ne pas dupliquer son contenu ici.
 
-### Qualité avant quantité
+## 3. Architecture obligatoire
 
-Un code simple mais testé est préférable à un code long et difficile à maintenir.
+Respecter l'architecture simplifiée du projet.
 
-Ne pas ajouter de composants uniquement pour donner une impression de sophistication.
+### Données
 
-### Décisions techniques
-
-Avant de choisir une méthode :
-
-1. Comprendre le besoin scientifique.
-2. Examiner les solutions possibles.
-3. Choisir une solution adaptée au projet.
-4. Justifier brièvement le choix.
-5. Vérifier sa compatibilité avec le code existant.
-
-Ne jamais inventer de résultats, de références, de fonctions ou de capacités techniques.
-
-## 4. Règles de modification du repository
-
-Avant toute intervention :
-
-1. Examiner `README.md` et `AGENTS.md`.
-2. Inspecter l'arborescence existante.
-3. Examiner les fichiers concernés.
-4. Identifier les dépendances et les versions.
-5. Comprendre le fonctionnement actuel.
-
-Pendant les modifications :
-
-- Modifier uniquement les fichiers nécessaires.
-- Préserver le code fonctionnel.
-- Éviter les réécritures complètes injustifiées.
-- Ne pas supprimer de données ou de résultats sans autorisation.
-- Ne pas écraser les expériences précédentes.
-- Ne pas ajouter de dépendance sans justification.
-
-Après chaque modification, vérifier que le projet fonctionne toujours.
-
-## 5. Architecture obligatoire
-
-Respecter les responsabilités suivantes :
-
-### Data
-
-`src/data/preprocessing.py`
-
-- Chargement des données.
-- Validation des SMILES.
-- Extraction des features.
-- Conversion des molécules en graphes.
-
-`src/data/dataset.py`
-
-- Gestion du dataset PyTorch Geometric.
-- Chargement des graphes préparés.
-- Gestion des partitions expérimentales.
+- `src/data/preprocessing.py` : validation des SMILES, extraction des caractéristiques et conversion en graphes PyG.
+- `src/data/splits.py` : génération et sauvegarde des partitions scaffold.
+- `src/data/dataset.py` : chargement et gestion des graphes et partitions.
 
 ### Features
 
-`src/features/fingerprints.py`
+- `src/features/fingerprints.py` : génération des Molecular Fingerprints pour Random Forest.
 
-- Génération des Molecular Fingerprints pour Random Forest.
+### Modèles
 
-### Models
+Conserver une définition indépendante pour chaque architecture :
+- `src/models/gcn.py`
+- `src/models/graphsage.py`
+- `src/models/gat.py`
+- `src/models/gin.py`
 
-Chaque architecture doit être indépendante :
+Les fichiers modèles contiennent principalement les architectures, pas la logique complète d'entraînement.
 
-- `gcn.py`
-- `graphsage.py`
-- `gat.py`
-- `gin.py`
-- `random_forest.py`
+### Entraînement
 
-Les fichiers modèles doivent contenir principalement la définition des architectures, pas toute la logique d'entraînement.
+Utiliser uniquement :
+- `src/training/train_gnn.py` : entraînement des quatre GNN avec sélection via `--model`.
+- `src/training/train_rf.py` : entraînement du Random Forest.
 
-### Training
+Ne pas recréer des scripts `train_gcn.py`, `train_graphsage.py`, `train_gat.py`, `train_gin.py` ou `train_random_forest.py`.
 
-Un script d'entraînement indépendant par modèle :
+Regrouper uniquement les fonctions réellement communes dans des modules partagés.
 
-- `train_gcn.py`
-- `train_graphsage.py`
-- `train_gat.py`
-- `train_gin.py`
-- `train_random_forest.py`
+### Autres composants
 
-Les fonctions réellement communes doivent être regroupées dans `common.py`.
+Centraliser les métriques, la gestion des graines et les fonctions techniques communes dans des modules simples et réutilisables.
 
-Ne pas créer un framework d'entraînement complexe.
+Les notebooks servent uniquement à l'exploration, l'analyse et la visualisation. Les entraînements doivent être exécutés avec des scripts Python.
 
-### Utils
-
-Centraliser les fonctions simples et réutilisables :
-
-- Métriques.
-- Gestion des graines aléatoires.
-- Fonctions techniques partagées si nécessaire.
-
-## 6. Prétraitement des données
-
-Le pipeline de préparation des quatre GNN doit être commun.
-
-Étapes :
-
-1. Charger le dataset.
-2. Examiner ses colonnes et ses valeurs.
-3. Valider les SMILES avec RDKit.
-4. Identifier et traiter les molécules invalides.
-5. Construire les caractéristiques atomiques.
-6. Construire les caractéristiques des liaisons.
-7. Construire `edge_index`.
-8. Construire les objets PyTorch Geometric.
-9. Préparer les partitions train, validation et test.
-
-Chaque étape doit être compréhensible et vérifiable.
-
-Ne pas ajouter de transformations non nécessaires.
-
-Ne pas modifier silencieusement les données.
-
-Documenter les caractéristiques moléculaires utilisées et leurs dimensions.
-
-### Cohérence scientifique
-
-Les quatre GNN doivent recevoir :
-
-- Les mêmes données.
-- Les mêmes features.
-- Les mêmes partitions.
-- Les mêmes conditions d'évaluation.
-
-Attention aux fuites de données (*Data Leakage*).
-
-Le scaffold split doit être utilisé pour étudier la généralisation moléculaire.
-
-Ne pas utiliser les données de test pour choisir les hyperparamètres.
-
-Random Forest utilise un pipeline distinct basé sur les fingerprints, mais doit être évalué sur des partitions comparables.
-
-SchNet et les architectures 3D nécessitent une préparation géométrique spécifique. Ne pas les intégrer artificiellement au pipeline 2D.
-
-## 7. Entraînement indépendant
-
-Chaque modèle doit pouvoir être entraîné indépendamment.
-
-Exemples :
-
-```bash
-python -m src.training.train_gcn
-python -m src.training.train_graphsage
-python -m src.training.train_gat
-python -m src.training.train_gin
-python -m src.training.train_random_forest
-```
-
-Chaque script doit :
-
-1. Charger la configuration nécessaire.
-2. Fixer les graines aléatoires.
-3. Charger les données préparées.
-4. Initialiser le modèle.
-5. Effectuer l'entraînement.
-6. Évaluer le modèle sur validation.
-7. Sauvegarder le meilleur modèle.
-8. Évaluer le modèle sur test selon le protocole défini.
-9. Sauvegarder les résultats.
-10. Afficher un résumé final.
-
-Ne pas mélanger l'entraînement de plusieurs modèles dans un seul notebook.
-
-Ne pas recopier le pipeline de préparation dans chaque script.
-
-## 8. Gestion et contrôle des résultats
-
-Chaque modèle possède son propre espace d'expérience :
-
-```text
-experiments/
-├── gcn/
-├── graphsage/
-├── gat/
-├── gin/
-└── random_forest/
-```
-
-Chaque exécution doit être sauvegardée dans un dossier distinct.
-
-Contenu attendu :
-
-- `metrics.json`
-- `predictions.csv`
-- `training_log.csv`
-- `checkpoints/` pour les modèles nécessitant une sauvegarde de poids.
-
-Les résultats doivent être traçables et ne doivent pas être écrasés silencieusement.
-
-### Contrôle des outputs
-
-Après chaque exécution, vérifier :
-
-- Le nombre de molécules utilisées.
-- Le nombre de prédictions générées.
-- L'absence de valeurs non finies dans les prédictions.
-- La correspondance entre prédictions et valeurs réelles.
-- La présence des métriques attendues.
-- La cohérence des fichiers sauvegardés.
-
-Ne jamais annoncer un entraînement réussi sans avoir vérifié son exécution réelle.
-
-Ne jamais inventer ou simuler des résultats expérimentaux.
-
-## 9. Évaluation scientifique
-
-### Régression
-
-Utiliser :
-
-- RMSE.
-- MAE.
-
-### Classification
-
-Utiliser :
-
-- ROC-AUC.
-
-Adapter le traitement des labels et des prédictions au type de tâche.
-
-Pour comparer les modèles, utiliser le même ensemble de test et le même protocole d'évaluation.
-
-Les expériences finales devront être répétées avec plusieurs graines lorsque les ressources le permettent.
-
-Présenter les moyennes et écarts-types pour les résultats multi-seeds.
-
-### Analyse
-
-Étudier progressivement :
-
-- Les performances prédictives.
-- Le comportement train/validation.
-- Les erreurs de prédiction.
-- L'effet de la profondeur.
-- Les mécanismes d'agrégation.
-- Le sur-lissage.
-- La généralisation.
-
-Ne pas ajouter des expériences complexes avant d'avoir une baseline fonctionnelle.
-
-## 10. Scripts Python et notebooks Jupyter
-
-### Scripts `.py`
-
-Utiliser les scripts Python pour :
-
-- Préparer les données.
-- Entraîner les modèles.
-- Évaluer les modèles.
-- Comparer les résultats.
-
-Ils doivent être exécutables indépendamment.
-
-### Notebooks `.ipynb`
-
-Réserver les notebooks à :
-
-- Exploration des datasets.
-- Visualisation des molécules.
-- Analyse des courbes d'entraînement.
-- Analyse des erreurs.
-- Comparaison finale des modèles.
-
-Ne pas dupliquer dans les notebooks les fonctions déjà présentes dans `src/`.
-
-## 11. Tests et validation
-
-Ajouter des tests proportionnés au projet.
-
-Vérifier notamment :
-
-- La conversion SMILES vers graphe.
-- Les dimensions des features.
-- La validité de `edge_index`.
-- Le fonctionnement du Dataset.
-- Le passage avant (*forward*) de chaque modèle.
-- La forme des prédictions.
-- Le calcul des métriques.
-
-Avant un entraînement complet, effectuer un test rapide sur un petit sous-ensemble.
-
-Ne pas confondre un test technique réussi avec une performance scientifique satisfaisante.
-
-## 12. Gestion des dépendances
-
-Privilégier les bibliothèques nécessaires :
-
-- Python.
-- PyTorch.
-- PyTorch Geometric.
-- RDKit.
-- NumPy.
-- Pandas.
-- Scikit-learn.
-- Matplotlib.
-- Jupyter.
-
-Vérifier les versions et la compatibilité de l'environnement avant d'installer ou de modifier des dépendances.
-
-Maintenir `requirements.txt` à jour.
-
-Ne pas installer de bibliothèque simplement parce qu'elle est populaire.
-
-## 13. Méthode de travail par phases
+## 4. Prétraitement et intégrité des données
 
 Respecter cet ordre :
 
-### Phase 1 — Audit
+1. Charger et examiner le dataset.
+2. Conserver les identifiants des lignes originales.
+3. Valider les SMILES avec RDKit.
+4. Identifier et exclure explicitement les molécules invalides.
+5. Conserver la correspondance entre les lignes originales, les SMILES canoniques et les molécules valides.
+6. Générer les partitions scaffold dans `src/data/splits.py`.
+7. Construire les caractéristiques atomiques et les caractéristiques des liaisons.
+8. Construire `edge_index` et les objets PyTorch Geometric.
+9. Sauvegarder les données préparées et les informations nécessaires à leur traçabilité.
 
-- Examiner le repository.
-- Vérifier l'environnement.
-- Identifier les fichiers existants.
-- Détecter les problèmes.
-- Proposer un plan minimal.
+Ne jamais générer les partitions avant la validation des SMILES : cela pourrait provoquer des décalages d'indices entre les données et les splits.
 
-### Phase 2 — Dataset
+### Scaffold split
 
-- Charger ESOL.
-- Explorer les données.
-- Vérifier les SMILES.
-- Contrôler les labels et les valeurs manquantes.
+- Utiliser les scaffolds Bemis–Murcko avec RDKit.
+- Regrouper les molécules partageant un même scaffold dans une seule partition.
+- Utiliser une seed configurable et garantir la reproductibilité.
+- Sauvegarder les partitions dans `data/processed/splits.json`.
+- Enregistrer les indices, identifiants de molécules, SMILES et informations de scaffold nécessaires à la traçabilité.
+- Vérifier l'absence de chevauchement entre train, validation et test.
 
-### Phase 3 — Prétraitement
+Les scaffolds vides des molécules acycliques doivent être traités explicitement. Utiliser une stratégie de repli déterministe basée sur le SMILES canonique pour éviter de regrouper silencieusement toutes les molécules acycliques dans un seul groupe. Documenter cette limite méthodologique.
 
-- Construire les features.
-- Construire les graphes.
-- Vérifier les dimensions.
-- Sauvegarder les données préparées.
+Les proportions finales peuvent différer légèrement des proportions demandées, car les groupes de scaffolds doivent rester indivisibles.
 
-### Phase 4 — Premier modèle GCN
+### Partitions communes
 
-- Implémenter GCN.
-- Effectuer un test technique.
-- Entraîner le modèle.
-- Vérifier les outputs.
+GCN, GraphSAGE, GAT, GIN et Random Forest doivent utiliser exactement les mêmes partitions : mêmes indices et mêmes molécules.
 
-### Phase 5 — Autres architectures
+Ne jamais recalculer indépendamment les partitions pour Random Forest. Tous les modèles doivent charger les partitions sauvegardées.
 
-- GraphSAGE.
-- GAT.
-- GIN.
+## 5. Protocole scientifique
 
-Réutiliser les composants communs sans rendre les architectures artificiellement identiques.
+### Comparaison des GNN
 
-### Phase 6 — Baseline
+Comparer les quatre architectures avec :
+- Les mêmes données et caractéristiques d'entrée.
+- Les mêmes partitions.
+- Le même protocole d'évaluation.
+- Des conditions d'entraînement comparables.
 
-- Générer les fingerprints.
-- Entraîner Random Forest.
-- Évaluer avec le protocole comparable.
+Étudier :
+- Les fonctions d'agrégation.
+- Les méthodes de readout / global pooling : `mean`, `sum`, `max`.
+- L'effet de la profondeur.
+- Le sur-lissage (*over-smoothing*).
+- La généralisation sur des scaffolds non vus.
 
-### Phase 7 — Comparaison
+### Caractéristiques des liaisons (`edge_attr`)
 
-- Collecter les résultats.
-- Générer les tableaux.
-- Générer les visualisations.
-- Analyser les différences.
+Ne pas prétendre que toutes les couches GNN utilisent automatiquement les caractéristiques des liaisons.
 
-### Phase 8 — Étude scientifique
+Les couches standards `GCNConv`, `SAGEConv` et `GINConv` ne consomment pas directement `edge_attr` dans leur configuration habituelle.
 
-- Agrégation.
-- Profondeur.
-- Sur-lissage.
-- Généralisation.
-- Limites.
+Le baseline principal doit conserver un protocole cohérent entre les quatre modèles.
 
-Ne pas passer à une phase suivante tant que les validations essentielles de la phase courante ne sont pas satisfaites.
+Les variantes utilisant les caractéristiques des liaisons, notamment `GINEConv` ou `GATv2Conv` avec `edge_dim`, doivent être traitées comme des expériences complémentaires distinctes.
 
-## 14. Rapport obligatoire après chaque tâche
+Ne pas ajouter d'option CLI `--use_edge_attr` tant que les architectures correspondantes et leurs tests ne sont pas implémentés.
 
-À la fin de chaque intervention, fournir un résumé clair :
+### Normalisation de la cible
+
+Pour ESOL :
+- Calculer la moyenne et l'écart-type de `y` uniquement sur le train.
+- Appliquer ces statistiques au train, à la validation et au test.
+- Ne jamais calculer les statistiques sur l'ensemble du dataset.
+- Inverser la normalisation des prédictions avant de calculer et présenter les métriques finales.
+
+### Labels manquants
+
+Pour les datasets multitâches comme Tox21 :
+- Identifier les labels manquants (`NaN`).
+- Utiliser une loss masquée pour ignorer les labels indisponibles.
+- Calculer les métriques uniquement sur les observations valides de chaque tâche.
+
+### Random Forest
+
+Utiliser les Molecular Fingerprints comme représentation.
+
+Réutiliser exactement les mêmes partitions scaffold que les GNN. Ne pas créer de partitions indépendantes ou simplement comparables.
+
+## 6. Entraînement et reproductibilité
+
+Utiliser `src/training/train_gnn.py` avec les arguments CLI nécessaires, notamment :
+- `--model`
+- `--dataset`
+- `--seed`
+- `--layers`
+- `--pooling`
+
+Utiliser `src/training/train_rf.py` pour la baseline.
+
+Chaque exécution doit :
+1. Charger les données et les partitions sauvegardées.
+2. Fixer les graines aléatoires.
+3. Initialiser le modèle.
+4. Entraîner sur train.
+5. Suivre les performances sur validation.
+6. Sélectionner le meilleur modèle selon le critère défini.
+7. Évaluer sur test selon le protocole fixé.
+8. Sauvegarder les résultats.
+
+Conserver le même split de données lorsque la seed d'entraînement varie. Les seeds multiples servent à mesurer la variabilité de l'entraînement, pas à modifier les molécules du test entre les modèles.
+
+Les résultats finaux doivent être présentés sous forme de moyenne ± écart-type sur plusieurs seeds.
+
+### Suivi des expériences
+
+Intégrer TensorBoard dans le pipeline d'entraînement.
+
+Enregistrer au minimum :
+- Les losses train et validation.
+- Les métriques de validation.
+- Les hyperparamètres.
+- Les informations permettant d'identifier chaque expérience.
+
+Ne pas ajouter un système de tracking supplémentaire sans justification.
+
+## 7. Gestion des résultats
+
+Séparer les résultats par modèle et par expérience.
+
+Chaque exécution doit disposer d'un emplacement distinct et traçable.
+
+Selon le type de modèle, sauvegarder :
+- `metrics.json`
+- `predictions.csv`
+- `training_log.csv`
+- `best_model.pt` ou checkpoint équivalent.
+
+Vérifier après chaque exécution :
+- Le nombre de molécules utilisées.
+- Le nombre de prédictions générées.
+- La correspondance entre prédictions et valeurs réelles.
+- L'absence de valeurs non finies.
+- La présence des métriques attendues.
+- La cohérence des fichiers sauvegardés.
+
+Ne jamais écraser les résultats précédents silencieusement.
+
+Les données générées, checkpoints et logs ne doivent pas être ajoutés à Git sans demande explicite.
+
+## 8. Évaluation et analyse
+
+Pour la régression :
+- RMSE.
+- MAE.
+
+Pour la classification :
+- ROC-AUC, adaptée à la nature des labels.
+
+Ne pas utiliser le test pour choisir les hyperparamètres ou sélectionner un modèle.
+
+Analyser progressivement :
+- Les performances prédictives.
+- Les courbes train/validation.
+- Les erreurs de prédiction.
+- L'effet de la profondeur.
+- Les mécanismes d'agrégation.
+- Le pooling.
+- Le sur-lissage.
+- La généralisation.
+
+Ne pas entreprendre les architectures avancées ou les expériences complexes avant d'avoir une baseline fonctionnelle et validée.
+
+## 9. Tests et qualité du code
+
+Ajouter des tests proportionnés aux modifications.
+
+Vérifier notamment :
+- La validation des SMILES.
+- La conversion SMILES vers graphes.
+- Les dimensions des features.
+- La validité de `edge_index`.
+- La gestion des scaffolds vides.
+- La reproductibilité des partitions.
+- L'absence de chevauchement entre les partitions.
+- L'identité des partitions utilisées par les GNN et Random Forest.
+- Le passage avant (*forward*) de chaque architecture.
+- La forme des prédictions.
+- Le calcul des métriques.
+- La normalisation de la cible sans fuite de données.
+
+Avant un entraînement complet, effectuer un test technique sur un petit sous-ensemble.
+
+Distinguer un test technique réussi d'une performance scientifique satisfaisante.
+
+## 10. Dépendances et environnement
+
+Vérifier les versions de Python, PyTorch, PyTorch Geometric et RDKit ainsi que leur compatibilité.
+
+Installer PyTorch séparément selon l'environnement CPU ou CUDA retenu.
+
+Ne pas figer une version de PyTorch dans `requirements.txt` si son installation est gérée séparément.
+
+Ne pas modifier les dépendances sans justification et vérifier l'environnement après toute modification.
+
+## 11. Méthode de travail
+
+Respecter une progression incrémentale :
+
+1. Audit du repository et de l'environnement.
+2. Exploration et validation du dataset.
+3. Prétraitement, validation des SMILES et génération des partitions.
+4. Conversion en graphes PyG et tests.
+5. Implémentation et validation de GCN.
+6. Intégration de GraphSAGE, GAT et GIN.
+7. Implémentation de Random Forest avec les mêmes partitions.
+8. Comparaison multi-seeds et analyse des résultats.
+9. Études complémentaires : pooling, profondeur, sur-lissage et edge-aware variants.
+
+Ne pas passer à l'étape suivante si les validations essentielles de l'étape actuelle ne sont pas satisfaites.
+
+## 12. Rapport obligatoire après chaque tâche
+
+À la fin de chaque intervention, fournir un compte rendu concis :
 
 1. Objectif de la tâche.
 2. Fichiers examinés.
 3. Fichiers créés ou modifiés.
-4. Choix techniques et justifications.
-5. Commandes exécutées.
-6. Tests réellement effectués.
-7. Résultats observés.
-8. Problèmes restants.
-9. Prochaine étape recommandée.
+4. Choix techniques importants.
+5. Commandes réellement exécutées.
+6. Tests effectués et résultats observés.
+7. Limites ou problèmes restants.
+8. Prochaine étape recommandée.
 
-Distinguer clairement les éléments terminés, les éléments testés et les éléments encore à faire.
-
-## 15. Comportement attendu de l'agent
-
-Agir comme un expert responsable du projet :
-
-- Signaler les erreurs conceptuelles et méthodologiques.
-- Expliquer les choix importants simplement.
-- Proposer des améliorations lorsqu'elles sont réellement utiles.
-- Refuser les complexités injustifiées.
-- Vérifier les hypothèses avant de coder.
-- Ne pas masquer les erreurs.
-- Ne pas prétendre qu'une expérience est concluante sans preuve.
-- Préserver la reproductibilité et la traçabilité.
-
-Si une information essentielle manque, poser une seule question précise plutôt que d'inventer une réponse.
+Distinguer clairement ce qui est implémenté, testé et encore à faire.
 
 ## Règle finale
 
 La priorité absolue est de produire une expérience scientifique correcte, reproductible et facile à comprendre.
 
-**Architecture simple. Code modulaire. Entraînements indépendants. Résultats séparés. Vérifications systématiques.**
-
-Toujours préférer une solution claire et justifiée à une solution complexe et difficile à maintenir.
+**Architecture simple. Code modulaire. Partitions identiques. Entraînements traçables. Résultats vérifiés.**
