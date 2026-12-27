@@ -26,6 +26,9 @@ def test_validate_and_clean_smiles_filters_invalid_and_deduplicates():
             "y": [1.0, 3.0, 0.0, -2.0],
         }
     )
+    preserved, _ = validate_and_clean_smiles(df, "smiles", ["y"], id_col="id")
+    assert preserved["orig_idx"].tolist() == [0, 1, 3]
+    assert preserved["y"].tolist() == [1.0, 3.0, -2.0]
     clean_df, report = validate_and_clean_smiles(
         df, smiles_col="smiles", target_cols=["y"], id_col="id", deduplicate="mean"
     )
@@ -102,7 +105,7 @@ def test_gnn_classes_forward_shape(cls, pooling):
 def test_esol_processed_outputs_integrity():
     out_dir = os.path.join("data", "processed", "regression", "esol")
     if not os.path.exists(out_dir):
-        return
+        pytest.skip("Prétraitement ESOL absent")
     graphs = torch.load(os.path.join(out_dir, "graphs.pt"), weights_only=False)
     targets = torch.load(os.path.join(out_dir, "targets.pt"), weights_only=False)
     with open(os.path.join(out_dir, "splits.json"), encoding="utf-8") as f:
@@ -110,6 +113,23 @@ def test_esol_processed_outputs_integrity():
 
     assert len(graphs) == targets.shape[0] == len(splits["canon_smiles"])
     assert torch.isfinite(targets).all()
+    raw = pd.read_csv("data/original/regression/ESOL.csv")
+    assert splits["orig_idx"] == list(range(1128))
+    assert splits["mol_id"] == raw["Compound ID"].tolist()
+    measured = raw["measured log solubility in mols per litre"]
+    assert torch.equal(targets.flatten(), torch.tensor(measured.values, dtype=torch.float32))
+    assert torch.equal(targets, torch.cat([graph.y for graph in graphs]))
+    assert len(set(splits["canon_smiles"])) == 1117
+    rebuilt = scaffold_split(splits["canon_smiles"], seed=42)
+    owners = {}
+    for name, fraction in zip(("train", "val", "test"), (0.7, 0.15, 0.15)):
+        indices = splits[name]
+        assert indices == rebuilt[name]
+        assert abs(len(indices) - fraction * len(raw)) <= 1
+        keys = [rebuilt["scaffolds"][i] for i in indices]
+        assert abs(sum(key.startswith("ACYCLIC::") for key in keys) / len(keys) - 317/1128) < 0.01
+        for key in keys:
+            assert owners.setdefault(key, name) == name
     assert len(set(splits["train"]) & set(splits["val"])) == 0
     assert len(set(splits["train"]) & set(splits["test"])) == 0
     assert len(set(splits["val"]) & set(splits["test"])) == 0

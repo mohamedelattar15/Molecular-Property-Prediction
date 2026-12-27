@@ -52,7 +52,7 @@ def validate_and_clean_smiles(
     smiles_col: str,
     target_cols: list[str],
     id_col: str | None = None,
-    deduplicate: str | None = "mean",
+    deduplicate: str | None = None,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Valide les SMILES avec RDKit, canonise et gère les doublons."""
     raw_rows = len(df)
@@ -70,7 +70,7 @@ def validate_and_clean_smiles(
         rec: dict[str, Any] = {
             "orig_idx": int(orig_idx),
             "mol_id": str(row[id_col]) if id_col and id_col in df.columns else str(orig_idx),
-            "smiles": raw_smi,
+            "smiles": row[smiles_col],
             "canon_smiles": canon_smi,
         }
         for col in target_cols:
@@ -112,11 +112,11 @@ def get_scaffold(smiles: str) -> str:
 
 def scaffold_split(
     canon_smiles_list: list[str],
-    frac: tuple[float, float, float] = (0.8, 0.1, 0.1),
+    frac: tuple[float, float, float] = (0.7, 0.15, 0.15),
     seed: int = 42,
 ) -> dict[str, Any]:
     """Découpe les indices en train/val/test par scaffold sans aucun chevauchement."""
-    if not np.isclose(sum(frac), 1.0):
+    if len(frac) != 3 or min(frac) <= 0 or not np.isclose(sum(frac), 1.0):
         raise ValueError(f"Les proportions doivent sommer à 1.0, reçu {frac}")
 
     scaffolds: list[str] = [get_scaffold(s) for s in canon_smiles_list]
@@ -124,25 +124,28 @@ def scaffold_split(
     for idx, scaf in enumerate(scaffolds):
         groups.setdefault(scaf, []).append(idx)
 
-    group_list = list(groups.items())
     rng = random.Random(seed)
-    rng.shuffle(group_list)
-    # Tri secondaire par taille décroissante pour équilibrer les gros scaffolds en train
-    group_list.sort(key=lambda item: len(item[1]), reverse=True)
+    partitions = [[], [], []]
+    # Répartir séparément les deux familles sans consulter les cibles.
+    for acyclic in (False, True):
+        blocks = [indices for key, indices in groups.items()
+                  if key.startswith("ACYCLIC::") == acyclic]
+        rng.shuffle(blocks)
+        blocks.sort(key=len, reverse=True)
+        sizes = [0, 0, 0]
+        total = sum(map(len, blocks))
+        for block in blocks:
+            # Minimiser la hausse de l'erreur quadratique pondérée par la taille cible.
+            def cost(i):
+                goal = frac[i] * total
+                return (2 * sizes[i] + len(block)) / goal
 
-    n_total = len(canon_smiles_list)
-    n_train = int(frac[0] * n_total)
-    n_val = int(frac[1] * n_total)
+            destination = min(range(3), key=cost)
+            partitions[destination].extend(block)
+            sizes[destination] += len(block)
 
-    train_idx, val_idx, test_idx = [], [], []
-    for _, idxs in group_list:
-        if len(train_idx) + len(idxs) <= n_train or len(train_idx) == 0:
-            train_idx.extend(idxs)
-        elif len(val_idx) + len(idxs) <= n_val or len(val_idx) == 0:
-            val_idx.extend(idxs)
-        else:
-            test_idx.extend(idxs)
-
+    train_idx, val_idx, test_idx = partitions
+    n_total = len(scaffolds)
     assert set(train_idx).isdisjoint(val_idx)
     assert set(train_idx).isdisjoint(test_idx)
     assert set(val_idx).isdisjoint(test_idx)
@@ -208,6 +211,8 @@ def save_processed_dataset(
     task_type: str,
 ) -> None:
     """Sauvegarde les graphes, cibles, splits et rapports dans data/processed/."""
+    if os.path.isdir(out_dir) and os.listdir(out_dir):
+        raise FileExistsError(f"Prétraitement déjà présent dans {out_dir}")
     os.makedirs(out_dir, exist_ok=True)
 
     targets = torch.cat([g.y for g in graphs], dim=0)
