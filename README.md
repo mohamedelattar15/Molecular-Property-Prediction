@@ -80,7 +80,9 @@ molecular-property-prediction/
 ├── requirements.txt
 ├── .gitignore
 ├── datasets.ipynb              # Téléchargement des datasets bruts
-├── train_esol.ipynb            # Entraînement & comparaison (GCN, GraphSAGE, GAT, GIN, RF)
+│
+├── notebooks/
+│   └── train_esol.ipynb        # Entraînement & comparaison (GCN, GraphSAGE, GAT, GIN, RF)
 │
 ├── data/
 │   ├── original/
