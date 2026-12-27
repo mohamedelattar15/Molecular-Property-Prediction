@@ -41,7 +41,7 @@ Le [README.md](README.md) est la référence pour la présentation, l'installati
 Conserver une structure légère et modulaire :
 
 - `src/data.py` : chargement du dataset (`data/original/`), validation des SMILES avec RDKit, génération/chargement du scaffold split (`data/processed/splits.json`), conversion en graphes PyG et extraction des Molecular Fingerprints pour Random Forest.
-- `src/models.py` : définitions des architectures `GCN`, `GraphSAGE`, `GAT` et `GIN` (sans logique d'entraînement).
+- `src/models/` : un fichier par architecture GNN (`gcn.py`, `graphsage.py`, `gat.py`, `gin.py`, et `__init__.py`) sans logique d'entraînement.
 - `src/utils.py` : gestion des graines aléatoires, métriques (`RMSE`, `MAE`, `ROC-AUC`), normalisation de la cible sans fuite et sauvegarde des résultats.
 - `train_gnn.py` : script unique d'entraînement et d'évaluation des quatre GNN via `--model`.
 - `train_rf.py` : script d'entraînement de la baseline Random Forest sur les mêmes partitions.
@@ -143,7 +143,7 @@ Progression incrémentale :
 1. Audit du dépôt et de l'environnement (`.venv`, `requirements.txt`, `.gitignore`).
 2. Exploration et validation d'ESOL.
 3. Implémentation de `src/data.py` (prétraitement, scaffold split, graphes PyG, fingerprints) et tests associés.
-4. Implémentation de `src/models.py`, `src/utils.py` et `train_gnn.py` (validation avec GCN, puis GraphSAGE, GAT et GIN).
+4. Implémentation de `src/models/` (`gcn.py`, `graphsage.py`, `gat.py`, `gin.py`), `src/utils.py` et `train_gnn.py` (validation avec GCN, puis GraphSAGE, GAT et GIN).
 5. Implémentation de `train_rf.py` sur les mêmes partitions.
 6. Comparaison multi-seeds via `compare.py` et analyses (pooling, profondeur, sur-lissage).
 7. Extensions éventuelles (autres datasets, variantes *edge-aware* ou 3D).

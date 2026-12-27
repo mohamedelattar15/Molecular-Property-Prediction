@@ -87,8 +87,13 @@ molecular-property-prediction/
 │
 ├── src/
 │   ├── data.py                 # Validation SMILES, scaffold split, graphes PyG, fingerprints
-│   ├── models.py               # Architectures GCN, GraphSAGE, GAT, GIN
-│   └── utils.py                # Graines aléatoires, métriques, normalisation, sauvegarde
+│   ├── utils.py                # Graines aléatoires, métriques, normalisation, sauvegarde
+│   └── models/                 # Architectures GNN séparées par fichier
+│       ├── __init__.py
+│       ├── gcn.py
+│       ├── graphsage.py
+│       ├── gat.py
+│       └── gin.py
 │
 ├── train_gnn.py                # Entraînement GNN (--model gcn|graphsage|gat|gin)
 ├── train_rf.py                 # Entraînement Random Forest (mêmes splits)

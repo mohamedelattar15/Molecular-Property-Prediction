@@ -1,1 +1,20 @@
-/data/original/OGB/ogbg_molhiv/processed/
+# Environnement Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Données préparées et expériences (générées localement)
+data/processed/
+experiments/
+runs/
+*.pt
+*.pth
+*.ckpt
+
+# Outils locaux / OS
+.deepeval/
+.DS_Store
+Thumbs.db

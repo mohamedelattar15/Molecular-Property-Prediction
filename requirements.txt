@@ -1,0 +1,14 @@
+# Installer PyTorch séparément selon votre environnement CPU/CUDA :
+# https://pytorch.org/get-started/locally/
+# Exemple CPU : pip install torch
+
+torch_geometric
+rdkit
+ogb
+scikit-learn
+pandas
+numpy
+matplotlib
+requests
+tensorboard
+pytest
