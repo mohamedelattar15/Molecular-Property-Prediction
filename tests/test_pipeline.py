@@ -1,10 +1,12 @@
-"""Tests essentiels du pipeline de données (src/data.py)."""
+"""Tests essentiels du pipeline de données (src/data.py) et des modèles (src/models/)."""
 
 import json
 import os
 
 import pandas as pd
+import pytest
 import torch
+from torch_geometric.data import Batch
 
 from src.data import (
     compute_morgan_fingerprints,
@@ -13,6 +15,7 @@ from src.data import (
     scaffold_split,
     validate_and_clean_smiles,
 )
+from src.models import GAT, GCN, GIN, GraphSAGE
 
 
 def test_validate_and_clean_smiles_filters_invalid_and_deduplicates():
@@ -83,6 +86,17 @@ def test_mol_to_pyg_data_and_single_atom():
 def test_morgan_fingerprints_shape():
     fps = compute_morgan_fingerprints(["CCO", "c1ccccc1"], radius=2, n_bits=1024)
     assert fps.shape == (2, 1024)
+
+
+@pytest.mark.parametrize("cls", [GCN, GraphSAGE, GAT, GIN])
+@pytest.mark.parametrize("pooling", ["mean", "sum", "max"])
+def test_gnn_classes_forward_shape(cls, pooling):
+    batch = Batch.from_data_list([mol_to_pyg_data("CCO", [1.0]), mol_to_pyg_data("c1ccccc1", [2.0])])
+    model = cls(in_channels=36, hidden_channels=32, out_channels=1, num_layers=2, pooling=pooling)
+    model.eval()
+    out = model(batch.x, batch.edge_index, batch.batch)
+    assert out.shape == (2, 1)
+    assert torch.isfinite(out).all()
 
 
 def test_esol_processed_outputs_integrity():
