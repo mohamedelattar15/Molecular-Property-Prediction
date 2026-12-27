@@ -79,28 +79,31 @@ molecular-property-prediction/
 ├── AGENTS.md
 ├── requirements.txt
 ├── .gitignore
-├── datasets.ipynb              # Téléchargement initial des datasets
+├── datasets.ipynb              # Téléchargement des datasets bruts
+├── train_esol.ipynb            # Entraînement & comparaison (GCN, GraphSAGE, GAT, GIN, RF)
 │
 ├── data/
-│   ├── original/               # Données brutes téléchargées
-│   └── processed/              # Partitions sauvegardées (splits.json)
+│   ├── original/
+│   │   ├── regression/         # ESOL.csv, FreeSolv.csv, QM9/
+│   │   └── classification/     # BBBP.csv, Tox21.csv.gz, OGB/
+│   └── processed/
+│       └── regression/esol/    # graphs.pt, targets.pt, splits.json, metadata.json, rapport
+│
+├── pipelines/
+│   └── regression/
+│       └── 02_ESOL.ipynb       # Préparation et inspection d'ESOL
 │
 ├── src/
 │   ├── data.py                 # Validation SMILES, scaffold split, graphes PyG, fingerprints
-│   ├── utils.py                # Graines aléatoires, métriques, normalisation, sauvegarde
-│   └── models/                 # Architectures GNN séparées par fichier
+│   └── models/                 # Classes GNN réutilisables
 │       ├── __init__.py
 │       ├── gcn.py
 │       ├── graphsage.py
 │       ├── gat.py
 │       └── gin.py
 │
-├── train_gnn.py                # Entraînement GNN (--model gcn|graphsage|gat|gin)
-├── train_rf.py                 # Entraînement Random Forest (mêmes splits)
-├── compare.py                  # Agrégation multi-seeds, tableaux et graphiques
-│
-├── experiments/                # Résultats générés par run (non versionnés)
-│   └── <model>/run_XXX/
+├── experiments/                # Résultats générés par modèle (non versionnés)
+│   └── <model>/
 │       ├── metrics.json
 │       ├── predictions.csv
 │       ├── training_log.csv
