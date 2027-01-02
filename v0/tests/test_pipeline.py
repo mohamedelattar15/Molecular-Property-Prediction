@@ -8,14 +8,14 @@ import pytest
 import torch
 from torch_geometric.data import Batch
 
-from src.data import (
+from v0.src.data import (
     compute_morgan_fingerprints,
     get_scaffold,
     mol_to_pyg_data,
     scaffold_split,
     validate_and_clean_smiles,
 )
-from src.models import GAT, GCN, GIN, GraphSAGE
+from v0.src.models import GAT, GCN, GIN, GraphSAGE
 
 
 def test_validate_and_clean_smiles_filters_invalid_and_deduplicates():
@@ -68,7 +68,8 @@ def test_scaffold_split_reproducible_and_disjoint():
     assert sp1["val"] == sp2["val"]
     assert sp1["test"] == sp2["test"]
 
-    train_set, val_set, test_set = set(sp1["train"]), set(sp1["val"]), set(sp1["test"])
+    train_set, val_set, test_set = set(
+        sp1["train"]), set(sp1["val"]), set(sp1["test"])
     assert train_set.isdisjoint(val_set)
     assert train_set.isdisjoint(test_set)
     assert val_set.isdisjoint(test_set)
@@ -87,15 +88,18 @@ def test_mol_to_pyg_data_and_single_atom():
 
 
 def test_morgan_fingerprints_shape():
-    fps = compute_morgan_fingerprints(["CCO", "c1ccccc1"], radius=2, n_bits=1024)
+    fps = compute_morgan_fingerprints(
+        ["CCO", "c1ccccc1"], radius=2, n_bits=1024)
     assert fps.shape == (2, 1024)
 
 
 @pytest.mark.parametrize("cls", [GCN, GraphSAGE, GAT, GIN])
 @pytest.mark.parametrize("pooling", ["mean", "sum", "max"])
 def test_gnn_classes_forward_shape(cls, pooling):
-    batch = Batch.from_data_list([mol_to_pyg_data("CCO", [1.0]), mol_to_pyg_data("c1ccccc1", [2.0])])
-    model = cls(in_channels=36, hidden_channels=32, out_channels=1, num_layers=2, pooling=pooling)
+    batch = Batch.from_data_list(
+        [mol_to_pyg_data("CCO", [1.0]), mol_to_pyg_data("c1ccccc1", [2.0])])
+    model = cls(in_channels=36, hidden_channels=32,
+                out_channels=1, num_layers=2, pooling=pooling)
     model.eval()
     out = model(batch.x, batch.edge_index, batch.batch)
     assert out.shape == (2, 1)
@@ -107,7 +111,8 @@ def test_esol_processed_outputs_integrity():
     if not os.path.exists(out_dir):
         pytest.skip("Prétraitement ESOL absent")
     graphs = torch.load(os.path.join(out_dir, "graphs.pt"), weights_only=False)
-    targets = torch.load(os.path.join(out_dir, "targets.pt"), weights_only=False)
+    targets = torch.load(os.path.join(
+        out_dir, "targets.pt"), weights_only=False)
     with open(os.path.join(out_dir, "splits.json"), encoding="utf-8") as f:
         splits = json.load(f)
 
@@ -117,7 +122,8 @@ def test_esol_processed_outputs_integrity():
     assert splits["orig_idx"] == list(range(1128))
     assert splits["mol_id"] == raw["Compound ID"].tolist()
     measured = raw["measured log solubility in mols per litre"]
-    assert torch.equal(targets.flatten(), torch.tensor(measured.values, dtype=torch.float32))
+    assert torch.equal(targets.flatten(), torch.tensor(
+        measured.values, dtype=torch.float32))
     assert torch.equal(targets, torch.cat([graph.y for graph in graphs]))
     assert len(set(splits["canon_smiles"])) == 1117
     rebuilt = scaffold_split(splits["canon_smiles"], seed=42)
@@ -127,7 +133,8 @@ def test_esol_processed_outputs_integrity():
         assert indices == rebuilt[name]
         assert abs(len(indices) - fraction * len(raw)) <= 1
         keys = [rebuilt["scaffolds"][i] for i in indices]
-        assert abs(sum(key.startswith("ACYCLIC::") for key in keys) / len(keys) - 317/1128) < 0.01
+        assert abs(sum(key.startswith("ACYCLIC::")
+                   for key in keys) / len(keys) - 317/1128) < 0.01
         for key in keys:
             assert owners.setdefault(key, name) == name
     assert len(set(splits["train"]) & set(splits["val"])) == 0
